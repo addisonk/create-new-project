@@ -72,25 +72,22 @@ function runIn(cwd, cmd) {
 // WEB (includes the monorepo scaffolding for both "web" and "both")
 // ───────────────────────────────────────────────────────────────────────────
 if (platform === "both" || platform === "web") {
-  // 1. Pre-create the project dir and drop .npmrc BEFORE shadcn init.
-  //    `shadcn init --monorepo` runs its own `pnpm install` internally; if
-  //    .npmrc isn't there yet, that install builds node_modules + lockfile
-  //    under default hoisting, and the very next pnpm op (step 3) fails with
-  //    ERR_PNPM_PUBLIC_HOIST_PATTERN_DIFF once we change the rules under it.
-  mkdirSync(project, { recursive: true });
-  cpSync(join(TEMPLATES, "root/.npmrc"), join(project, ".npmrc"));
-
-  // 2. shadcn init --monorepo (pipe project name to its interactive prompt).
-  //    Its internal `pnpm install` now picks up shamefully-hoist=true from
-  //    the .npmrc we just placed.
+  // 1. shadcn init --monorepo creates the project dir itself (it delegates to
+  //    create-next-app, which refuses to write into a non-empty directory).
+  //    So we must NOT pre-create the dir — let the tool own it.
   run(
     `echo ${JSON.stringify(name)} | pnpm dlx shadcn@latest init --preset ${preset} --template next --monorepo`,
     { cwd: parent }
   );
 
-  // 2b. Defensive re-copy in case shadcn init overwrote our .npmrc with its
-  //     own monorepo template. Idempotent — same source, same destination.
+  // 2. Drop .npmrc (shamefully-hoist) AFTER init, then wipe the node_modules +
+  //    lockfile that shadcn's internal `pnpm install` built under default
+  //    hoisting. The next pnpm op rebuilds the tree under the new rules, so we
+  //    avoid the ERR_PNPM_PUBLIC_HOIST_PATTERN_DIFF that a mid-flight rule
+  //    change would otherwise trigger.
   cpSync(join(TEMPLATES, "root/.npmrc"), join(project, ".npmrc"));
+  rmSync(join(project, "node_modules"), { recursive: true, force: true });
+  rmSync(join(project, "pnpm-lock.yaml"), { force: true });
 
   // 3. Install all shadcn components into packages/ui
   runIn(project, `pnpm dlx shadcn@latest add --all -c packages/ui`);
