@@ -135,7 +135,8 @@ if (platform === "both") {
     mobile,
     `npx expo install tailwindcss@^4 nativewind@5.0.0-preview.3 react-native-css@^3.0.7 @tailwindcss/postcss tailwind-merge clsx class-variance-authority`
   );
-  runIn(mobile, `pnpm add connect buffer`);
+  // connect + serve-sim power the /.sim simulator preview wired into metro.config.js
+  runIn(mobile, `pnpm add connect buffer serve-sim`);
 
   // 3. Bulk install ALL reusables components
   runIn(mobile, `yes | npx @react-native-reusables/cli@latest add -a -y -o || true`);
