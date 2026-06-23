@@ -89,11 +89,11 @@ Where `$SKILL_DIR` is this skill's base directory (the one containing `SKILL.md`
 2. Installs all ~55 shadcn components
 3. Clones the design-system viewer into `apps/design-system/`
 4. Runs `patch-design-system.mjs` (style sync, font sync, 2s dev delay)
-5. Scaffolds the Expo app (if mobile), pins SDK 55, installs NativeWind v5 + reusables + @expo/ui + lucide
+5. Scaffolds the Expo app (if mobile), pins SDK 55, installs NativeWind v5 + reusables + @expo/ui + lucide + serve-sim
 6. Overlays `templates/mobile/*` onto `apps/mobile/` via `install-mobile-templates.mjs`
 7. Copies root `.npmrc` + `tsconfig.base.json` from `templates/root/`
 8. Creates `packages/shared/` placeholder
-9. Vendors `scripts/sync-mobile-tokens.mjs` into the project
+9. Vendors `scripts/sync-mobile-tokens.mjs` and `scripts/dev-mobile-browser.mjs` into the project
 10. Patches root `package.json` (dev scripts + pnpm overrides) via `patch-root-package.mjs`
 11. `pnpm install`, `pnpm sync:tokens` (generates mobile `global.css`)
 12. `git init` + first commit
@@ -105,7 +105,7 @@ Stream the script's output. If it errors, surface the last ~50 lines.
 Show the user:
 
 - Project path, structure tree, component counts (web: count `packages/ui/src/components/*.tsx`, mobile: `apps/mobile/components/ui/*.tsx`)
-- **Both / mobile paths:** first run of the mobile app MUST be `npx expo run:ios` inside `apps/mobile/` — `@expo/ui` needs a custom dev client and won't work in Expo Go. After that, `pnpm dev` from the repo root starts everything (web + mobile + design-system) with mobile attached to the built dev client.
+- **Both / mobile paths:** first run of the mobile app MUST be `npx expo run:ios` inside `apps/mobile/` — `@expo/ui` needs a custom dev client and won't work in Expo Go. After that, `pnpm dev` from the repo root starts everything (web + mobile + design-system) with mobile attached to the built dev client. For Codex Browser preview, use `pnpm dev:mobile:browser` and open `http://localhost:8081/.sim`; do not open raw `streamUrl` / MJPEG endpoints directly.
 - **Both / web paths:** `pnpm dev:web` / `pnpm dev:design-system` for solo runs.
 
 ## Repository layout
@@ -118,6 +118,7 @@ skills/create-new-project/
 │   ├── patch-root-package.mjs
 │   ├── patch-design-system.mjs
 │   ├── install-mobile-templates.mjs
+│   ├── dev-mobile-browser.mjs
 │   └── sync-mobile-tokens.mjs  ← also vendored into the scaffolded project
 └── templates/
     ├── root/                 ← .npmrc, tsconfig.base.json
@@ -145,6 +146,7 @@ Note: `templates/mobile/components/ui/` intentionally does NOT contain `text.tsx
 - **Expo in pnpm monorepo:** the root `pnpm.overrides` + `packageExtensions` + `.npmrc shamefully-hoist=true` are all required. `patch-root-package.mjs` + `templates/root/.npmrc` handle this.
 - **NativeWind v5 oklch text bug:** pinned to `nativewind@5.0.0-preview.3` + `react-native-css@^3.0.7`. If text renders invisible on first launch, import `Text` from `react-native` directly and use inline style for colors (workaround only).
 - **`@expo/ui` + Expo Go:** incompatible. First mobile run must be `npx expo run:ios` (not `expo start`). For subsequent `pnpm dev` runs, mobile's `dev` script uses `expo start --ios --dev-client` — the `--dev-client` flag is critical; plain `--ios` tries to open the Expo Go URL scheme and fails.
+- **Codex Browser + serve-sim:** new projects mount Evan Bacon's `serve-sim/middleware` at `http://localhost:8081/.sim` and include root `pnpm dev:mobile:browser`. Use that page for Browser preview; raw MJPEG endpoints can be blocked by the in-app Browser.
 - **`lucide-react-native` under pnpm strict hoisting:** installed explicitly in bootstrap because the reusables CLI doesn't always land it in `apps/mobile/node_modules`. Without the explicit install, Metro's first bundle fails to resolve `lucide-react-native`.
 - **Port 3000 race between web and design-system:** both default to 3000. `patch-design-system.mjs` adds a 2s `sleep` to design-system's `dev` script so web always claims the lowest free port first. Don't pin explicit ports — users often have other projects holding 3000/3001.
 - **Xcode ↔ iOS SDK exact-version match:** Xcode `X.Y` requires iOS `X.Y` simulator runtime, not just `X.*`. Preflight checks this.

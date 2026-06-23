@@ -146,6 +146,7 @@ if (platform === "both") {
   //    fails with "Unable to determine the default URI scheme for deep
   //    linking into the app".
   runIn(mobile, `npx expo install @expo/ui lucide-react-native react-native-svg expo-dev-client`);
+  runIn(mobile, `pnpm add -D serve-sim`);
 
   // 5. Overlay mobile templates (tw, metro.config, welcome screens, etc.)
   runIn(project, `node ${JSON.stringify(join(SCRIPTS, "install-mobile-templates.mjs"))} --root .`);
@@ -189,6 +190,10 @@ if (platform === "both") {
   cpSync(
     join(SCRIPTS, "sync-mobile-tokens.mjs"),
     join(project, "scripts/sync-mobile-tokens.mjs")
+  );
+  cpSync(
+    join(SCRIPTS, "dev-mobile-browser.mjs"),
+    join(project, "scripts/dev-mobile-browser.mjs")
   );
 }
 

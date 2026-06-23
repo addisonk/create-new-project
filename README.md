@@ -85,7 +85,7 @@ The skill asks:
 2. **Platform** — `Both` (web + mobile monorepo, recommended), `Web only`, `Mobile only`
 3. **Preset** — shadcn preset ID or full `https://ui.shadcn.com/create?preset=...` URL. Default: `b0`.
 
-The scaffold runs in one pass, including the ~15 min iOS dev client build at the end (required because `@expo/ui` isn't Expo Go-compatible). When it finishes, `pnpm dev` from the repo root starts web + mobile + design-system together and everything just works — no second manual step.
+The scaffold runs in one pass, including the ~15 min iOS dev client build at the end (required because `@expo/ui` isn't Expo Go-compatible). When it finishes, `pnpm dev` from the repo root starts web + mobile + design-system together and everything just works — no second manual step. For Codex Browser preview, run `pnpm dev:mobile:browser` and open `http://localhost:8081/.sim`.
 
 If the dev client build fails for any reason (simulator not available, SDK mismatch, etc.), the rest of the scaffold is still valid — rerun:
 
@@ -157,6 +157,7 @@ Run:
 - `pnpm dev:design-system` — design-system only
 - `cd apps/mobile && npx expo run:ios` — first-time mobile build (required)
 - `pnpm dev:mobile` — after first run
+- `pnpm dev:mobile:browser` — full stack + Expo dev client + serve-sim preview at `http://localhost:8081/.sim`
 
 ### Web only
 
@@ -209,6 +210,7 @@ The scaffold handles these automatically — worth knowing so you don't wonder w
 
 - **Expo in pnpm monorepo** — the root `pnpm.overrides` + `packageExtensions` + `.npmrc shamefully-hoist=true` are all required. Without all three, mobile resolution fails.
 - **`@expo/ui` + Expo Go** — incompatible. First mobile run must be `npx expo run:ios`. Afterwards, mobile's `dev` script uses `expo start --ios --dev-client` — without `--dev-client` it tries to open the Expo Go URL scheme and fails with `xcrun simctl openurl ... exited with non-zero code: 60`.
+- **Codex Browser + serve-sim** — the mobile Metro template mounts Evan Bacon's `serve-sim/middleware` at `http://localhost:8081/.sim`, and the root `pnpm dev:mobile:browser` command starts the helper through that page. Do not open raw `streamUrl` / MJPEG endpoints directly; the in-app Browser may block direct media navigation.
 - **Port 3000 race** — web and design-system both default to port 3000. Scaffold adds a 2s `sleep` to design-system's dev script so web always claims the lowest free port first. Auto-fallback preserved so nothing collides with other projects on your machine.
 - **`lucide-react-native` under pnpm strict hoisting** — the reusables CLI doesn't always hoist it into `apps/mobile/node_modules`. Scaffold installs it explicitly.
 - **Xcode ↔ iOS SDK exact-version match** — preflight enforces `major.minor` match (not just `major.*`), because `xcodebuild` fails with `Unable to find a destination` otherwise.

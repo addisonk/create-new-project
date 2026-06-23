@@ -55,6 +55,7 @@ if (existsSync(pkgPath)) {
   const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
   pkg.scripts = pkg.scripts || {};
   pkg.scripts.dev = "expo start --ios --dev-client";
+  pkg.scripts["dev:sim"] = "expo start --localhost --ios --dev-client";
   pkg.scripts["dev:build"] = "expo run:ios";
   writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
   console.log(`patched mobile package.json (dev = expo start --ios --dev-client)`);

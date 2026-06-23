@@ -34,6 +34,8 @@ pkg.scripts["dev:design-system"] = "turbo --filter design-system dev";
 if (includeMobile) {
   pkg.scripts["sync:tokens"] = "node scripts/sync-mobile-tokens.mjs";
   pkg.scripts["dev:mobile"] = "pnpm sync:tokens && turbo --filter mobile dev";
+  pkg.scripts["dev:mobile:sim"] = "pnpm sync:tokens && pnpm --filter mobile dev:sim";
+  pkg.scripts["dev:mobile:browser"] = "node scripts/dev-mobile-browser.mjs";
   pkg.scripts["dev"] = "pnpm sync:tokens && turbo dev";
 
   // culori powers scripts/sync-mobile-tokens.mjs (oklch → hex). Declaring it
