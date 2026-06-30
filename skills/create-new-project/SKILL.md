@@ -91,10 +91,10 @@ Where `$SKILL_DIR` is this skill's base directory (the one containing `SKILL.md`
 4. Runs `patch-design-system.mjs` (style sync, font sync, 2s dev delay)
 5. Scaffolds the Expo app (if mobile), pins SDK 55, installs NativeWind v5 + reusables + @expo/ui + lucide + serve-sim
 6. Overlays `templates/mobile/*` onto `apps/mobile/` via `install-mobile-templates.mjs`
-7. Copies root `.npmrc` + `tsconfig.base.json` from `templates/root/`
+7. Copies root `.npmrc`, `tsconfig.base.json`, and GitHub Actions quality workflow from `templates/root/`
 8. Creates `packages/shared/` placeholder
 9. Vendors `scripts/sync-mobile-tokens.mjs` and `scripts/dev-mobile-browser.mjs` into the project
-10. Patches root `package.json` (dev scripts + pnpm overrides) via `patch-root-package.mjs`
+10. Patches root `package.json` (dev scripts, quality scripts, Prettier dev deps, pnpm overrides) and `turbo.json` via `patch-root-package.mjs`
 11. `pnpm install`, `pnpm sync:tokens` (generates mobile `global.css`)
 12. `git init` + first commit
 
@@ -107,6 +107,7 @@ Show the user:
 - Project path, structure tree, component counts (web: count `packages/ui/src/components/*.tsx`, mobile: `apps/mobile/components/ui/*.tsx`)
 - **Both / mobile paths:** first run of the mobile app MUST be `npx expo run:ios` inside `apps/mobile/` — `@expo/ui` needs a custom dev client and won't work in Expo Go. After that, `pnpm dev` from the repo root starts everything (web + mobile + design-system) with mobile attached to the built dev client. For Codex Browser preview, use `pnpm dev:mobile:browser` and open `http://localhost:8081/.sim`; do not open raw `streamUrl` / MJPEG endpoints directly.
 - **Both / web paths:** `pnpm dev:web` / `pnpm dev:design-system` for solo runs.
+- **Quality baseline:** every scaffold includes `.github/workflows/quality.yml`. Vercel covers build/deploy checks; GitHub Actions covers PR hygiene with `pnpm lint:ws`, `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm test`. `pnpm format` is non-mutating (`prettier --check .`); use `pnpm format:fix` and `pnpm lint:fix` only for local cleanup.
 
 ## Repository layout
 
@@ -121,7 +122,7 @@ skills/create-new-project/
 │   ├── dev-mobile-browser.mjs
 │   └── sync-mobile-tokens.mjs  ← also vendored into the scaffolded project
 └── templates/
-    ├── root/                 ← .npmrc, tsconfig.base.json
+    ├── root/                 ← .npmrc, tsconfig.base.json, .github/workflows/quality.yml
     ├── shared/               ← packages/shared placeholder
     └── mobile/
         ├── postcss.config.mjs

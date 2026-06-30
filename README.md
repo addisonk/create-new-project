@@ -144,6 +144,7 @@ Updates only run at session startup, not as a background poll. After an update l
 │   ├── eslint-config/
 │   └── typescript-config/
 ├── scripts/sync-mobile-tokens.mjs  ← web oklch → mobile hex
+├── .github/workflows/quality.yml   # PR quality gate
 ├── turbo.json
 ├── pnpm-workspace.yaml
 ├── .npmrc                # shamefully-hoist=true for Expo
@@ -158,6 +159,9 @@ Run:
 - `cd apps/mobile && npx expo run:ios` — first-time mobile build (required)
 - `pnpm dev:mobile` — after first run
 - `pnpm dev:mobile:browser` — full stack + Expo dev client + serve-sim preview at `http://localhost:8081/.sim`
+- `pnpm quality` — local equivalent of the GitHub Actions PR quality gate
+- `pnpm format` / `pnpm lint` / `pnpm typecheck` / `pnpm test` — non-mutating checks
+- `pnpm format:fix` / `pnpm lint:fix` — local cleanup commands, never CI commands
 
 ### Web only
 
@@ -176,6 +180,18 @@ The mobile app ships with a three-tab starter that demonstrates both halves of t
 - **Settings** — iOS-style grouped rows with Avatar, Badge, Separator.
 
 OS-driven dark mode via `useColorScheme()`. NativeTabs for iOS 26+ liquid glass on iOS, Material 3 bottom nav on Android.
+
+## Quality baseline
+
+Every scaffolded project includes a default GitHub Actions quality gate at `.github/workflows/quality.yml`. It runs on pull requests and pushes to `main`, installs with pnpm, then runs:
+
+- `pnpm lint:ws`
+- `pnpm format`
+- `pnpm lint`
+- `pnpm typecheck`
+- `pnpm test`
+
+Vercel is still responsible for build and deployment checks. GitHub Actions is responsible for PR hygiene: workspace sanity, Prettier check, ESLint, TypeScript, and tests. `pnpm format` is intentionally non-mutating (`prettier --check .`); `pnpm format:fix` and `pnpm lint:fix` are local cleanup commands and should not be used in CI.
 
 ## Design-system viewer
 
@@ -248,7 +264,7 @@ Repo layout:
     │   ├── install-mobile-templates.mjs ← overlays mobile templates
     │   └── sync-mobile-tokens.mjs       ← oklch → hex for RN
     └── templates/
-        ├── root/            ← .npmrc, tsconfig.base.json
+        ├── root/            ← .npmrc, tsconfig.base.json, GitHub Actions quality workflow
         ├── shared/          ← packages/shared placeholder
         └── mobile/          ← postcss, metro, tsconfig, tw/, welcome screens
 ```
